@@ -252,9 +252,9 @@ export default function FacturesSection({
         <div className="border-t border-eb-layout px-4 py-2 flex gap-6 text-[10px] text-eb-muted">
           <span>Taux 22 % (prestations BIC, auto-entrepreneur)</span>
           <span className="text-eb-muted/60">·</span>
-          <span>Encaissé : <span className="font-medium text-eb-text">{urssafEncaisse.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 0 })} €</span></span>
-          <span>En attente : <span className="font-medium text-amber-600">{urssafPending.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 0 })} €</span></span>
-          {urssafPlanned > 0 && <span>Planifié : <span className="font-medium text-violet-600">{urssafPlanned.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 0 })} €</span></span>}
+          <span>Encaissé : <span className="font-medium text-eb-text">{urssafEncaisse.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €</span></span>
+          <span>En attente : <span className="font-medium text-amber-600">{urssafPending.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €</span></span>
+          {urssafPlanned > 0 && <span>Planifié : <span className="font-medium text-violet-600">{urssafPlanned.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €</span></span>}
         </div>
       </div>
 
