@@ -20,6 +20,7 @@ const authProviderLabels: Record<string, string> = {
 };
 
 const missionStatusLabels: Record<Mission["status"], string> = {
+  planifiée: "Planifiée",
   proposée: "Proposée",
   en_cours: "En cours",
   terminée: "Terminée",

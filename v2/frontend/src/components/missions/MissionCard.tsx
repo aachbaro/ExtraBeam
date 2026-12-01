@@ -10,6 +10,7 @@
 import type { Mission, MissionStatus } from "../../types";
 
 const STATUS_STYLE: Record<MissionStatus, { label: string; bg: string; color: string }> = {
+  planifiée: { label: "Planifiée", bg: "#f5f3ff", color: "#7c3aed" },
   proposée:  { label: "Proposée",  bg: "#eff6ff", color: "#2563eb" },
   en_cours:  { label: "En cours",  bg: "#f0fdf4", color: "#16a34a" },
   terminée:  { label: "Terminée",  bg: "#f9fafb", color: "#6b7280" },
