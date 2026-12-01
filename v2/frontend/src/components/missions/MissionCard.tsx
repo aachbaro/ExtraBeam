@@ -29,6 +29,18 @@ function formatAmount(v: string | null): string {
   return isNaN(n) ? "" : `${n.toLocaleString("fr-FR")} €`;
 }
 
+function computePlannedEarnings(mission: Mission): number | null {
+  if (mission.status !== "planifiée") return null;
+  if (mission.hourly_rate && mission.slots.length > 0) {
+    const hours = mission.slots.reduce((h, s) => {
+      return h + (new Date(s.end).getTime() - new Date(s.start).getTime()) / 3_600_000;
+    }, 0);
+    return hours * parseFloat(mission.hourly_rate);
+  }
+  if (mission.total_amount) return parseFloat(mission.total_amount);
+  return null;
+}
+
 interface Props {
   mission: Mission;
   onClick: () => void;
@@ -37,6 +49,7 @@ interface Props {
 
 export default function MissionCard({ mission, onClick, onDelete }: Props) {
   const style = STATUS_STYLE[mission.status];
+  const plannedEarnings = computePlannedEarnings(mission);
 
   return (
     <div
@@ -76,11 +89,17 @@ export default function MissionCard({ mission, onClick, onDelete }: Props) {
         {(mission.start_date || mission.end_date) && (
           <span>{formatDate(mission.start_date)} → {formatDate(mission.end_date)}</span>
         )}
-        {mission.total_amount && (
+        {plannedEarnings !== null ? (
+          <span className="font-semibold" style={{ color: "#7c3aed" }}>
+            ~{plannedEarnings.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} € attendus
+          </span>
+        ) : mission.total_amount ? (
           <span className="font-medium text-eb-text">{formatAmount(mission.total_amount)}</span>
-        )}
-        {mission.daily_rate && !mission.total_amount && (
+        ) : mission.daily_rate ? (
           <span>{formatAmount(mission.daily_rate)} / jour</span>
+        ) : null}
+        {mission.hourly_rate && mission.status === "planifiée" && (
+          <span className="text-eb-muted">{formatAmount(mission.hourly_rate)}/h</span>
         )}
         {mission.slot_count > 0 && (
           <span className="inline-flex items-center gap-1">
