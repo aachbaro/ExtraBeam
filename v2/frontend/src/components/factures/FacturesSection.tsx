@@ -162,11 +162,13 @@ export default function FacturesSection({
   // URSSAF : taux 22 % (prestations de services, auto-entrepreneur)
   const URSSAF_RATE    = 0.22;
   const totalBrut      = paidThisQuarter + pendingTotal + plannedEarnings;
+  const totalAVenir    = pendingTotal + plannedEarnings;
   const urssafTotal    = totalBrut * URSSAF_RATE;
+  const urssafAVenir   = totalAVenir * URSSAF_RATE;
   // Paliers cumulatifs nets (après URSSAF)
-  const net1Encaisse   = paidThisQuarter * (1 - URSSAF_RATE);            // maintenant
-  const net2AvecPending = (paidThisQuarter + pendingTotal) * (1 - URSSAF_RATE);   // + factures
-  const net3Total      = totalBrut * (1 - URSSAF_RATE);                  // + missions
+  const net1Encaisse    = paidThisQuarter * (1 - URSSAF_RATE);
+  const net2AvecPending = (paidThisQuarter + pendingTotal) * (1 - URSSAF_RATE);
+  const net3Total       = totalBrut * (1 - URSSAF_RATE);
 
   const shown = statusFilter
     ? factures.filter((facture) => facture.status === statusFilter)
