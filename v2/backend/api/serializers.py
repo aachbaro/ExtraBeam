@@ -539,6 +539,7 @@ class MissionSerializer(serializers.ModelSerializer):
             "client_email",
             "client_phone",
             "client_company",
+            "hourly_rate",
             "daily_rate",
             "total_amount",
             "start_date",

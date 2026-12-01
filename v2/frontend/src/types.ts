@@ -121,7 +121,7 @@ export interface Unavailability {
 // Missions
 // ---------------------------------------------------------------------------
 
-export type MissionStatus = "proposée" | "en_cours" | "terminée" | "refusée";
+export type MissionStatus = "planifiée" | "proposée" | "en_cours" | "terminée" | "refusée";
 export type MissionMode = "freelance" | "salarie";
 
 export interface MissionSlot {
@@ -152,7 +152,8 @@ export interface Mission {
   client_email: string;
   client_phone: string;
   client_company: string;
-  daily_rate: string | null;   // DecimalField → string côté API
+  hourly_rate: string | null;  // DecimalField → string côté API
+  daily_rate: string | null;
   total_amount: string | null;
   start_date: string | null;   // "YYYY-MM-DD"
   end_date: string | null;

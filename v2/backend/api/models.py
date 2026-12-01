@@ -348,6 +348,7 @@ class Unavailability(models.Model):
 # ---------------------------------------------------------------------------
 
 class Mission(models.Model):
+    STATUS_PLANNED   = "planifiée"
     STATUS_PROPOSED  = "proposée"
     STATUS_ONGOING   = "en_cours"
     STATUS_COMPLETED = "terminée"
@@ -355,6 +356,7 @@ class Mission(models.Model):
     MODE_FREELANCE = "freelance"
     MODE_SALARIE = "salarie"
     STATUS_CHOICES = [
+        (STATUS_PLANNED,   "Planifiée"),
         (STATUS_PROPOSED,  "Proposée"),
         (STATUS_ONGOING,   "En cours"),
         (STATUS_COMPLETED, "Terminée"),
@@ -406,6 +408,9 @@ class Mission(models.Model):
     client_company = models.CharField(max_length=200, blank=True)
 
     # --- Tarif ---
+    hourly_rate  = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True
+    )
     daily_rate   = models.DecimalField(
         max_digits=10, decimal_places=2, null=True, blank=True
     )

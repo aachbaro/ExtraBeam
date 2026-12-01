@@ -982,6 +982,31 @@ class MissionDetailView(APIView):
 
 
 # ---------------------------------------------------------------------------
+# Vues — Invoice clients (noms des clients passés en factures)
+# ---------------------------------------------------------------------------
+
+class InvoiceClientsView(APIView):
+    """GET /api/profiles/:slug/invoice-clients/ — liste des noms clients distincts des factures."""
+
+    authentication_classes = [ProfileTokenAuthentication]
+
+    def get(self, request: Request, slug: str) -> Response:
+        if not request.user.is_authenticated:
+            return Response({"error": "Authentification requise."}, status=401)
+        profile = get_object_or_404(AccountProfile.objects.select_related("user"), slug=slug)
+        if profile.user != request.user:
+            return Response({"error": "Accès refusé."}, status=403)
+        names = (
+            profile.factures
+            .exclude(client_name="")
+            .values_list("client_name", flat=True)
+            .distinct()
+            .order_by("client_name")
+        )
+        return Response(list(names))
+
+
+# ---------------------------------------------------------------------------
 # Vues — Factures
 # ---------------------------------------------------------------------------
 

@@ -553,6 +553,7 @@ export interface MissionPayload {
   client_email?: string;
   client_phone?: string;
   client_company?: string;
+  hourly_rate?: string | null;
   daily_rate?: string | null;
   total_amount?: string | null;
   start_date?: string | null;
@@ -584,6 +585,10 @@ export async function updateMission(
 
 export async function deleteMission(slug: string, missionId: number, token: string): Promise<void> {
   return deleteReq(`/profiles/${slug}/missions/${missionId}/`, token);
+}
+
+export async function fetchInvoiceClients(slug: string, token: string): Promise<string[]> {
+  return getJson<string[]>(`/profiles/${slug}/invoice-clients/`, token);
 }
 
 // ---------------------------------------------------------------------------

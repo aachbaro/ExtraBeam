@@ -5,21 +5,22 @@
  *          avec details client, etablissement et créneaux associés.
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-import type { MissionPayload } from "../../api";
+import { fetchInvoiceClients, type MissionPayload } from "../../api";
 import TimePicker from "../TimePicker";
 import { localIsoToDate, localIsoToTime } from "../../lib/slotDateTime";
 import type { Mission, MissionMode, MissionStatus } from "../../types";
 
 const STATUS_LABELS: Record<MissionStatus, string> = {
+  planifiée: "Planifiée",
   proposée: "Proposée",
   en_cours: "En cours",
   terminée: "Terminée",
   refusée: "Refusée",
 };
 
-const STATUS_LIST: MissionStatus[] = ["proposée", "en_cours", "terminée", "refusée"];
+const STATUS_LIST: MissionStatus[] = ["planifiée", "proposée", "en_cours", "terminée", "refusée"];
 const MODE_OPTIONS: { value: MissionMode; label: string }[] = [
   { value: "freelance", label: "Freelance" },
   { value: "salarie", label: "Salarie" },
@@ -53,6 +54,7 @@ interface FormState {
   client_email: string;
   client_phone: string;
   client_company: string;
+  hourly_rate: string;
   daily_rate: string;
   total_amount: string;
   start_date: string;
@@ -102,6 +104,7 @@ function missionToForm(m?: Mission): FormState {
     client_email: m?.client_email ?? "",
     client_phone: m?.client_phone ?? "",
     client_company: m?.client_company ?? "",
+    hourly_rate: m?.hourly_rate ?? "",
     daily_rate: m?.daily_rate ?? "",
     total_amount: m?.total_amount ?? "",
     start_date: m?.start_date ?? "",
@@ -111,15 +114,25 @@ function missionToForm(m?: Mission): FormState {
 }
 
 interface Props {
+  slug: string;
+  token: string;
   initial?: Mission;
   onSave: (data: MissionPayload) => Promise<void>;
   onClose: () => void;
 }
 
-export default function MissionForm({ initial, onSave, onClose }: Props) {
+export default function MissionForm({ slug, token, initial, onSave, onClose }: Props) {
   const [form, setForm] = useState<FormState>(missionToForm(initial));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [invoiceClients, setInvoiceClients] = useState<string[]>([]);
+  const [showClientSuggestions, setShowClientSuggestions] = useState(false);
+
+  useEffect(() => {
+    fetchInvoiceClients(slug, token)
+      .then(setInvoiceClients)
+      .catch(() => { /* silent */ });
+  }, [slug, token]);
 
   function setField(field: keyof Omit<FormState, "slots">, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -209,6 +222,7 @@ export default function MissionForm({ initial, onSave, onClose }: Props) {
         client_email: form.client_email.trim(),
         client_phone: form.client_phone.trim(),
         client_company: form.client_company.trim(),
+        hourly_rate: form.hourly_rate || null,
         daily_rate: form.daily_rate || null,
         total_amount: form.total_amount || null,
         start_date: form.start_date || null,
@@ -418,12 +432,39 @@ export default function MissionForm({ initial, onSave, onClose }: Props) {
               Client et contrat
             </p>
             <div className="mt-3 grid gap-3 md:grid-cols-2">
-              <input
-                className="eb-input"
-                value={form.client_name}
-                onChange={(event) => setField("client_name", event.target.value)}
-                placeholder="Nom du client"
-              />
+              <div className="relative">
+                <input
+                  className="eb-input"
+                  value={form.client_name}
+                  onChange={(event) => {
+                    setField("client_name", event.target.value);
+                    setShowClientSuggestions(true);
+                  }}
+                  onBlur={() => setTimeout(() => setShowClientSuggestions(false), 150)}
+                  onFocus={() => setShowClientSuggestions(true)}
+                  placeholder="Nom du restaurant / client"
+                  autoComplete="off"
+                />
+                {showClientSuggestions && invoiceClients.length > 0 && (
+                  <ul className="absolute z-10 mt-1 w-full rounded-eb border border-eb-layout bg-white shadow-md">
+                    {invoiceClients
+                      .filter((c) => !form.client_name || c.toLowerCase().includes(form.client_name.toLowerCase()))
+                      .slice(0, 6)
+                      .map((name) => (
+                        <li
+                          key={name}
+                          onMouseDown={() => {
+                            setField("client_name", name);
+                            setShowClientSuggestions(false);
+                          }}
+                          className="cursor-pointer px-3 py-2 text-[13px] text-eb-text hover:bg-eb-primary/10"
+                        >
+                          {name}
+                        </li>
+                      ))}
+                  </ul>
+                )}
+              </div>
               <input
                 className="eb-input"
                 value={form.client_company}
@@ -448,6 +489,15 @@ export default function MissionForm({ initial, onSave, onClose }: Props) {
                 min="0"
                 step="0.01"
                 className="eb-input"
+                value={form.hourly_rate}
+                onChange={(event) => setField("hourly_rate", event.target.value)}
+                placeholder="Taux horaire (€/h)"
+              />
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                className="eb-input"
                 value={form.daily_rate}
                 onChange={(event) => setField("daily_rate", event.target.value)}
                 placeholder="TJM (€)"
@@ -461,6 +511,7 @@ export default function MissionForm({ initial, onSave, onClose }: Props) {
                 onChange={(event) => setField("total_amount", event.target.value)}
                 placeholder="Montant total (€)"
               />
+              <div />
               <input
                 type="date"
                 className="eb-input"

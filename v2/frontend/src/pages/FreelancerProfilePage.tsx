@@ -12,6 +12,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   addContact,
   fetchContactStatus,
+  fetchMissions,
   fetchMyRestaurants,
   fetchProfileOverview,
   getDefaultAppPath,
@@ -154,6 +155,13 @@ export default function FreelancerProfilePage() {
       .then(setMyRestaurants)
       .catch(() => { /* silent */ });
   }, [user?.token, isOwner]);
+
+  useEffect(() => {
+    if (!user?.token || !slug || !isOwner) return;
+    fetchMissions(slug, user.token)
+      .then(setMissions)
+      .catch(() => { /* silent */ });
+  }, [user?.token, slug, isOwner]);
 
   useEffect(() => {
     if (!user?.token || !slug || isOwner) return;

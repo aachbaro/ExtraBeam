@@ -24,6 +24,7 @@ import MissionForm from "./MissionForm";
 
 const STATUS_FILTERS: { value: MissionStatus | null; label: string }[] = [
   { value: null,        label: "Toutes" },
+  { value: "planifiée", label: "Planifiées" },
   { value: "proposée",  label: "Proposées" },
   { value: "en_cours",  label: "En cours" },
   { value: "terminée",  label: "Terminées" },
@@ -31,6 +32,7 @@ const STATUS_FILTERS: { value: MissionStatus | null; label: string }[] = [
 ];
 
 const STATUS_COUNT_COLORS: Record<MissionStatus, string> = {
+  planifiée: "bg-violet-50 text-violet-600",
   proposée:  "bg-blue-50 text-blue-600",
   en_cours:  "bg-green-50 text-green-600",
   terminée:  "bg-gray-100 text-gray-500",
@@ -101,7 +103,7 @@ export default function MissionsSection({ slug, token, onMissionsChange }: Props
           </p>
           {/* Compteurs par statut */}
           <div className="flex gap-1.5">
-            {(["proposée", "en_cours", "terminée", "refusée"] as MissionStatus[])
+            {(["planifiée", "proposée", "en_cours", "terminée", "refusée"] as MissionStatus[])
               .filter((s) => counts[s])
               .map((s) => (
                 <span
@@ -163,6 +165,8 @@ export default function MissionsSection({ slug, token, onMissionsChange }: Props
 
       {showForm && (
         <MissionForm
+          slug={slug}
+          token={token}
           initial={editing ?? undefined}
           onSave={(data) => editing ? handleUpdate(editing.id, data) : handleCreate(data)}
           onClose={() => { setShowForm(false); setEditing(null); }}

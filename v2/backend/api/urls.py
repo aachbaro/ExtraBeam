@@ -31,6 +31,7 @@ from .views import (
     GoogleLoginView,
     HealthView,
     LoginView,
+    InvoiceClientsView,
     MissionDetailView,
     MissionsView,
     ProfileAccountDeleteView,
@@ -125,6 +126,7 @@ urlpatterns = [
     # --- Missions ---
     path("profiles/<slug:slug>/missions/", MissionsView.as_view(), name="missions"),
     path("profiles/<slug:slug>/missions/<int:mission_id>/", MissionDetailView.as_view(), name="mission-detail"),
+    path("profiles/<slug:slug>/invoice-clients/", InvoiceClientsView.as_view(), name="invoice-clients"),
 
     # --- Factures ---
     path("profiles/<slug:slug>/factures/", FacturesView.as_view(), name="factures"),

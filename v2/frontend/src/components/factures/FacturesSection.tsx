@@ -122,6 +122,42 @@ export default function FacturesSection({
     .filter((f) => f.status === "pending_payment")
     .reduce((sum, f) => sum + (parseFloat(f.montant_ttc) || 0), 0);
 
+  const paidTotal = factures
+    .filter((f) => f.status === "paid")
+    .reduce((sum, f) => sum + (parseFloat(f.montant_ttc) || 0), 0);
+
+  // Revenus à venir : missions planifiées × taux horaire × heures de créneaux
+  const plannedEarnings = missions
+    .filter((m) => m.status === "planifiée")
+    .reduce((sum, m) => {
+      if (m.slots.length > 0 && m.hourly_rate) {
+        const hours = m.slots.reduce((h, slot) => {
+          return h + (new Date(slot.end).getTime() - new Date(slot.start).getTime()) / 3_600_000;
+        }, 0);
+        return sum + hours * parseFloat(m.hourly_rate);
+      }
+      return sum + (parseFloat(m.total_amount ?? "0") || 0);
+    }, 0);
+
+  // URSSAF : taux par défaut 22 % (prestations de services BIC, auto-entrepreneur)
+  const URSSAF_RATE = 0.22;
+  const urssafPaid    = paidTotal * URSSAF_RATE;
+  const urssafPending = pendingTotal * URSSAF_RATE;
+  const urssafPlanned = plannedEarnings * URSSAF_RATE;
+
+  // Prochain trimestre URSSAF
+  const now = new Date();
+  const q = Math.floor(now.getMonth() / 3);
+  const quarterLabels = ["T1", "T2", "T3", "T4"];
+  const quarterDeadlines = [
+    new Date(now.getFullYear(), 3, 30),   // T1 → 30 avr
+    new Date(now.getFullYear(), 6, 31),   // T2 → 31 juil
+    new Date(now.getFullYear(), 9, 31),   // T3 → 31 oct
+    new Date(now.getFullYear() + 1, 0, 31), // T4 → 31 jan N+1
+  ];
+  const nextDeadline = quarterDeadlines[q];
+  const nextQuarterLabel = quarterLabels[q];
+
   const shown = statusFilter
     ? factures.filter((facture) => facture.status === statusFilter)
     : factures;
@@ -159,6 +195,11 @@ export default function FacturesSection({
               {pendingTotal.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € en attente
             </span>
           )}
+          {plannedEarnings > 0 && (
+            <span className="rounded-full bg-violet-50 px-2.5 py-0.5 text-[11px] font-semibold text-violet-700">
+              {plannedEarnings.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € à venir
+            </span>
+          )}
         </div>
         <button
           type="button"
@@ -171,6 +212,48 @@ export default function FacturesSection({
         >
           + Nouvelle facture
         </button>
+      </div>
+
+      {/* Bloc URSSAF */}
+      <div className="mb-4 rounded-eb border border-eb-layout bg-[#FBFDFF] p-3">
+        <div className="mb-2 flex items-center justify-between">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-eb-muted">
+            Estimation URSSAF
+          </p>
+          <span className="text-[10px] text-eb-muted">
+            Taux 22 % — {nextQuarterLabel} à déclarer avant le{" "}
+            {nextDeadline.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}
+          </span>
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          <div className="rounded-eb border border-eb-layout bg-white p-2 text-center">
+            <p className="text-[10px] text-eb-muted">Réglé</p>
+            <p className="text-[14px] font-semibold text-eb-text">
+              {urssafPaid.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €
+            </p>
+            <p className="text-[9px] text-eb-muted">
+              sur {paidTotal.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} € CA
+            </p>
+          </div>
+          <div className="rounded-eb border border-amber-100 bg-amber-50 p-2 text-center">
+            <p className="text-[10px] text-amber-600">En attente</p>
+            <p className="text-[14px] font-semibold text-amber-700">
+              {urssafPending.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €
+            </p>
+            <p className="text-[9px] text-amber-500">
+              sur {pendingTotal.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} € CA
+            </p>
+          </div>
+          <div className="rounded-eb border border-violet-100 bg-violet-50 p-2 text-center">
+            <p className="text-[10px] text-violet-600">À venir</p>
+            <p className="text-[14px] font-semibold text-violet-700">
+              {urssafPlanned.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €
+            </p>
+            <p className="text-[9px] text-violet-500">
+              sur {plannedEarnings.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} € CA
+            </p>
+          </div>
+        </div>
       </div>
 
       <div className="mb-4 flex flex-wrap gap-2">
