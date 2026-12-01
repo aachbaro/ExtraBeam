@@ -212,99 +212,94 @@ export default function FacturesSection({
       {/* Résumé financier */}
       <div className="mb-4 rounded-eb border border-eb-layout bg-[#FBFDFF] overflow-hidden">
 
-        {/* Ligne info encaissé — secondaire */}
-        <div className="border-b border-eb-layout px-4 py-2 flex items-center gap-4 text-[10px] text-eb-muted bg-white/60">
-          <span className="font-medium uppercase tracking-[0.1em]">Déjà encaissé {nextQuarterLabel} {now.getFullYear()}</span>
-          <span className="font-semibold text-eb-text">{paidThisQuarter.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} € brut</span>
-          <span className="text-eb-muted/50">·</span>
-          <span>net <span className="font-semibold text-eb-text">{(paidThisQuarter * (1 - URSSAF_RATE)).toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €</span></span>
-        </div>
-
-        {/* 3 colonnes principales — ce qui arrive */}
         <div className="grid grid-cols-[1fr_1fr_auto] divide-x divide-eb-layout">
 
-          {/* Col 1 — ce qui arrive (brut) */}
+          {/* Col 1 — ce que j'attends (brut) */}
           <div className="px-4 py-4">
             <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-eb-muted mb-2">Ce que j'attends</p>
-            <p className="text-[24px] font-semibold text-eb-text leading-none">
+            <p className="text-[26px] font-semibold text-eb-text leading-none">
               {totalAVenir.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €
             </p>
-            <p className="mt-1 text-[11px] text-eb-muted">brut total à recevoir</p>
-            <div className="mt-3 space-y-1">
+            <p className="mt-1 text-[11px] text-eb-muted">brut à recevoir</p>
+            <div className="mt-3 space-y-1.5">
               {pendingTotal > 0 && (
-                <p className="text-[11px] text-amber-600">
-                  <span className="font-medium">{pendingTotal.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €</span>
-                  <span className="text-eb-muted ml-1">factures en attente</span>
+                <p className="text-[12px] text-amber-600">
+                  <span className="font-semibold">{pendingTotal.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €</span>
+                  <span className="text-eb-muted ml-1.5 text-[11px]">factures en attente</span>
                 </p>
               )}
               {plannedEarnings > 0 && (
-                <p className="text-[11px] text-violet-600">
-                  <span className="font-medium">{plannedEarnings.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €</span>
-                  <span className="text-eb-muted ml-1">missions planifiées</span>
+                <p className="text-[12px] text-violet-600">
+                  <span className="font-semibold">{plannedEarnings.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €</span>
+                  <span className="text-eb-muted ml-1.5 text-[11px]">missions planifiées</span>
                 </p>
               )}
             </div>
           </div>
 
-          {/* Col 2 — ce que je devrai */}
+          {/* Col 2 — URSSAF à payer */}
           <div className="px-4 py-4">
-            <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-eb-primary mb-2">URSSAF à déclarer</p>
-            <p className="text-[24px] font-bold text-eb-primary leading-none">
+            <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-eb-primary mb-2">URSSAF à payer</p>
+            <p className="text-[26px] font-bold text-eb-primary leading-none">
               {urssafTotal.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €
             </p>
             <p className="mt-1 text-[11px] text-eb-primary/70">
               avant le {nextDeadline.toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}
             </p>
-            <div className="mt-3 space-y-1">
+            <div className="mt-3 space-y-1.5">
               <p className="text-[11px] text-eb-muted">
-                dont <span className="font-medium text-eb-text">{(paidThisQuarter * URSSAF_RATE).toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €</span> déjà dus (encaissé)
+                sur ce qui arrive : <span className="font-semibold text-eb-primary">{urssafAVenir.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €</span>
               </p>
-              <p className="text-[11px] text-eb-muted">
-                + <span className="font-medium text-eb-primary">{urssafAVenir.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €</span> sur ce qui arrive
-              </p>
+              {paidThisQuarter > 0 && (
+                <p className="text-[10px] text-eb-muted/60">
+                  + {(paidThisQuarter * URSSAF_RATE).toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} € sur encaissé {nextQuarterLabel}
+                </p>
+              )}
             </div>
           </div>
 
-          {/* Col 3 — paliers cumulatifs nets */}
+          {/* Col 3 — net restant par palier */}
           <div className="bg-green-50/60 px-5 py-4 flex flex-col justify-center min-w-[180px] gap-3">
             <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-green-700">Il me restera…</p>
 
-            {/* Palier 1 — maintenant */}
-            <div>
-              <p className="text-[9px] uppercase tracking-[0.08em] text-green-600/70 mb-0.5">Aujourd'hui</p>
-              <p className="text-[20px] font-bold text-green-700 leading-none">
-                {net1Encaisse.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €
-              </p>
-              <p className="text-[9px] text-green-600/60">encaissé net</p>
-            </div>
-
-            {/* Palier 2 — + factures */}
+            {/* Palier 1 — factures seulement */}
             {pendingTotal > 0 && (
-              <div className="border-t border-green-200/60 pt-2">
-                <p className="text-[9px] uppercase tracking-[0.08em] text-amber-600/80 mb-0.5">+ factures réglées</p>
-                <p className="text-[20px] font-bold text-green-700 leading-none">
-                  {net2AvecPending.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €
+              <div>
+                <p className="text-[9px] uppercase tracking-[0.08em] text-amber-600/80 mb-0.5">Factures payées</p>
+                <p className="text-[22px] font-bold text-green-700 leading-none">
+                  {(pendingTotal * (1 - URSSAF_RATE)).toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €
                 </p>
-                <p className="text-[9px] text-green-600/60">
-                  +{(pendingTotal * (1 - URSSAF_RATE)).toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} € net
-                </p>
+                <p className="text-[9px] text-green-600/60">net sur factures en attente</p>
               </div>
             )}
 
-            {/* Palier 3 — + missions */}
+            {/* Palier 2 — + missions */}
             {plannedEarnings > 0 && (
-              <div className="border-t border-green-200/60 pt-2">
+              <div className={pendingTotal > 0 ? "border-t border-green-200/60 pt-2" : ""}>
                 <p className="text-[9px] uppercase tracking-[0.08em] text-violet-600/80 mb-0.5">+ missions planifiées</p>
-                <p className="text-[22px] font-bold text-green-700 leading-none">
-                  {net3Total.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €
+                <p className="text-[24px] font-bold text-green-700 leading-none">
+                  {((pendingTotal + plannedEarnings) * (1 - URSSAF_RATE)).toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €
                 </p>
-                <p className="text-[9px] text-green-600/60">
-                  +{(plannedEarnings * (1 - URSSAF_RATE)).toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} € net
-                </p>
+                <p className="text-[9px] text-green-600/60">net total sur tout ce qui arrive</p>
               </div>
+            )}
+
+            {/* Fallback si rien en attente ni planifié */}
+            {pendingTotal === 0 && plannedEarnings === 0 && (
+              <p className="text-[12px] text-green-600/60">Aucune somme en attente</p>
             )}
           </div>
         </div>
+
+        {/* Ligne encaissé — très discrète */}
+        {paidThisQuarter > 0 && (
+          <div className="border-t border-eb-layout px-4 py-1.5 flex items-center gap-3 text-[10px] text-eb-muted/50">
+            <span>Déjà encaissé {nextQuarterLabel} {now.getFullYear()} :</span>
+            <span>{paidThisQuarter.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} € brut</span>
+            <span>·</span>
+            <span>net {net1Encaisse.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €</span>
+          </div>
+        )}
       </div>
 
       <div className="mb-4 flex flex-wrap gap-2">
