@@ -193,82 +193,68 @@ export default function FacturesSection({
 
   return (
     <section className="eb-content-stagger rounded-eb-card border border-eb-layout bg-[#fffdf7] p-4">
+      {/* En-tête */}
       <div className="mb-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <p className="text-[12px] font-medium uppercase tracking-[0.12em] text-eb-muted">
-            Factures
-          </p>
-          {pendingTotal > 0 && (
-            <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700">
-              {pendingTotal.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € en attente
-            </span>
-          )}
-          {plannedEarnings > 0 && (
-            <span className="rounded-full bg-violet-50 px-2.5 py-0.5 text-[11px] font-semibold text-violet-700">
-              {plannedEarnings.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € à venir
-            </span>
-          )}
-        </div>
+        <p className="text-[12px] font-medium uppercase tracking-[0.12em] text-eb-muted">Factures</p>
         <button
           type="button"
-          onClick={() => {
-            setEditing(null);
-            setReusing(undefined);
-            setShowForm(true);
-          }}
+          onClick={() => { setEditing(null); setReusing(undefined); setShowForm(true); }}
           className="eb-btn-primary px-3 py-1.5 text-[12px]"
         >
           + Nouvelle facture
         </button>
       </div>
 
-      {/* Bloc URSSAF */}
-      <div className="mb-4 rounded-eb border border-eb-layout bg-[#FBFDFF] p-3">
-        <div className="mb-2 flex items-center justify-between">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-eb-muted">
-              URSSAF — {nextQuarterLabel} {now.getFullYear()}
+      {/* Résumé financier */}
+      <div className="mb-4 rounded-eb border border-eb-layout bg-[#FBFDFF] overflow-hidden">
+        {/* Ligne de chiffres */}
+        <div className="grid grid-cols-[1fr_1fr_1fr_auto] divide-x divide-eb-layout">
+          {/* Col 1 — encaissé */}
+          <div className="px-4 py-3">
+            <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-eb-muted mb-1">J'ai encaissé</p>
+            <p className="text-[20px] font-semibold text-eb-text leading-none">
+              {paidThisQuarter.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €
             </p>
-            <p className="mt-0.5 text-[10px] text-eb-muted">
-              Taux 22 % · à déclarer avant le{" "}
-              {nextDeadline.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}
-            </p>
+            <p className="mt-1 text-[10px] text-eb-muted">{nextQuarterLabel} {now.getFullYear()} · factures réglées</p>
           </div>
-          <div className="text-right">
-            <p className="text-[10px] text-eb-muted">Total estimé</p>
-            <p className="text-[16px] font-bold text-eb-text">
-              {urssafTotal.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €
+
+          {/* Col 2 — en attente */}
+          <div className="px-4 py-3">
+            <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-amber-500 mb-1">J'attends</p>
+            <p className="text-[20px] font-semibold text-amber-700 leading-none">
+              {pendingTotal.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €
+            </p>
+            <p className="mt-1 text-[10px] text-eb-muted">factures non réglées</p>
+          </div>
+
+          {/* Col 3 — missions planifiées */}
+          <div className="px-4 py-3">
+            <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-violet-500 mb-1">J'aurai</p>
+            <p className="text-[20px] font-semibold text-violet-700 leading-none">
+              {plannedEarnings.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €
+            </p>
+            <p className="mt-1 text-[10px] text-eb-muted">missions planifiées</p>
+          </div>
+
+          {/* Col 4 — URSSAF */}
+          <div className="bg-eb-primary/5 px-5 py-3 flex flex-col justify-center min-w-[140px]">
+            <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-eb-primary mb-1">URSSAF à payer</p>
+            <p className="text-[22px] font-bold text-eb-primary leading-none">
+              {urssafTotal.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €
+            </p>
+            <p className="mt-1 text-[10px] text-eb-primary/70">
+              avant le {nextDeadline.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}
             </p>
           </div>
         </div>
-        <div className="grid grid-cols-3 gap-2">
-          <div className="rounded-eb border border-eb-layout bg-white p-2 text-center">
-            <p className="text-[10px] text-eb-muted">Encaissé ce trimestre</p>
-            <p className="text-[13px] font-semibold text-eb-text">
-              {urssafEncaisse.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €
-            </p>
-            <p className="text-[9px] text-eb-muted">
-              sur {paidThisQuarter.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} € CA
-            </p>
-          </div>
-          <div className="rounded-eb border border-amber-100 bg-amber-50 p-2 text-center">
-            <p className="text-[10px] text-amber-600">En attente de paiement</p>
-            <p className="text-[13px] font-semibold text-amber-700">
-              {urssafPending.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €
-            </p>
-            <p className="text-[9px] text-amber-500">
-              sur {pendingTotal.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} € CA
-            </p>
-          </div>
-          <div className="rounded-eb border border-violet-100 bg-violet-50 p-2 text-center">
-            <p className="text-[10px] text-violet-600">Missions planifiées</p>
-            <p className="text-[13px] font-semibold text-violet-700">
-              {urssafPlanned.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €
-            </p>
-            <p className="text-[9px] text-violet-500">
-              sur {plannedEarnings.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} € CA
-            </p>
-          </div>
+
+        {/* Barre de détail URSSAF */}
+        <div className="border-t border-eb-layout px-4 py-2 flex gap-6 text-[10px] text-eb-muted">
+          <span>Taux 22 % (prestations BIC, auto-entrepreneur)</span>
+          <span className="text-eb-muted/60">·</span>
+          <span>Encaissé : <span className="font-medium text-eb-text">{urssafEncaisse.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 0 })} €</span></span>
+          <span>En attente : <span className="font-medium text-amber-600">{urssafPending.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 0 })} €</span></span>
+          {urssafPlanned > 0 && <span>Planifié : <span className="font-medium text-violet-600">{urssafPlanned.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 0 })} €</span></span>}
         </div>
       </div>
 
