@@ -262,6 +262,12 @@ export default function MissionForm({ slug, token, initial, onSave, onClose }: P
           </button>
         </div>
 
+        {error && (
+          <p className="mb-4 rounded-eb border border-red-200 bg-red-50 px-3 py-2 text-[13px] text-red-700">
+            {error}
+          </p>
+        )}
+
         <div className="max-h-[72vh] space-y-5 overflow-y-auto pr-1">
           <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_180px]">
             <div>
@@ -612,7 +618,6 @@ export default function MissionForm({ slug, token, initial, onSave, onClose }: P
             />
           </div>
 
-          {error ? <p className="text-[13px] text-eb-google">{error}</p> : null}
         </div>
 
         <div className="mt-5 flex justify-end gap-2">
