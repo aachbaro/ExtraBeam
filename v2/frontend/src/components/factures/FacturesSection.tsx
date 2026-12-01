@@ -165,10 +165,7 @@ export default function FacturesSection({
   const totalAVenir    = pendingTotal + plannedEarnings;
   const urssafTotal    = totalBrut * URSSAF_RATE;
   const urssafAVenir   = totalAVenir * URSSAF_RATE;
-  // Paliers cumulatifs nets (après URSSAF)
   const net1Encaisse    = paidThisQuarter * (1 - URSSAF_RATE);
-  const net2AvecPending = (paidThisQuarter + pendingTotal) * (1 - URSSAF_RATE);
-  const net3Total       = totalBrut * (1 - URSSAF_RATE);
 
   const shown = statusFilter
     ? factures.filter((facture) => facture.status === statusFilter)
