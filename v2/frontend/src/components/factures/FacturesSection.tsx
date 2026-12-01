@@ -162,10 +162,11 @@ export default function FacturesSection({
   // URSSAF : taux 22 % (prestations de services, auto-entrepreneur)
   const URSSAF_RATE    = 0.22;
   const totalBrut      = paidThisQuarter + pendingTotal + plannedEarnings;
-  const totalAVenir    = pendingTotal + plannedEarnings;
   const urssafTotal    = totalBrut * URSSAF_RATE;
-  const urssafAVenir   = totalAVenir * URSSAF_RATE;
-  const netAVenir      = totalAVenir * (1 - URSSAF_RATE);
+  // Paliers cumulatifs nets (après URSSAF)
+  const net1Encaisse   = paidThisQuarter * (1 - URSSAF_RATE);            // maintenant
+  const net2AvecPending = (paidThisQuarter + pendingTotal) * (1 - URSSAF_RATE);   // + factures
+  const net3Total      = totalBrut * (1 - URSSAF_RATE);                  // + missions
 
   const shown = statusFilter
     ? factures.filter((facture) => facture.status === statusFilter)
@@ -262,14 +263,44 @@ export default function FacturesSection({
             </div>
           </div>
 
-          {/* Col 3 — net final */}
-          <div className="bg-green-50/60 px-5 py-4 flex flex-col justify-center min-w-[160px]">
-            <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-green-700 mb-2">Il me restera</p>
-            <p className="text-[26px] font-bold text-green-700 leading-none">
-              {netAVenir.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €
-            </p>
-            <p className="mt-1 text-[11px] text-green-600/80">net sur ce qui arrive</p>
-            <p className="mt-1 text-[10px] text-green-600/60">après URSSAF · taux 22 %</p>
+          {/* Col 3 — paliers cumulatifs nets */}
+          <div className="bg-green-50/60 px-5 py-4 flex flex-col justify-center min-w-[180px] gap-3">
+            <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-green-700">Il me restera…</p>
+
+            {/* Palier 1 — maintenant */}
+            <div>
+              <p className="text-[9px] uppercase tracking-[0.08em] text-green-600/70 mb-0.5">Aujourd'hui</p>
+              <p className="text-[20px] font-bold text-green-700 leading-none">
+                {net1Encaisse.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €
+              </p>
+              <p className="text-[9px] text-green-600/60">encaissé net</p>
+            </div>
+
+            {/* Palier 2 — + factures */}
+            {pendingTotal > 0 && (
+              <div className="border-t border-green-200/60 pt-2">
+                <p className="text-[9px] uppercase tracking-[0.08em] text-amber-600/80 mb-0.5">+ factures réglées</p>
+                <p className="text-[20px] font-bold text-green-700 leading-none">
+                  {net2AvecPending.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €
+                </p>
+                <p className="text-[9px] text-green-600/60">
+                  +{(pendingTotal * (1 - URSSAF_RATE)).toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} € net
+                </p>
+              </div>
+            )}
+
+            {/* Palier 3 — + missions */}
+            {plannedEarnings > 0 && (
+              <div className="border-t border-green-200/60 pt-2">
+                <p className="text-[9px] uppercase tracking-[0.08em] text-violet-600/80 mb-0.5">+ missions planifiées</p>
+                <p className="text-[22px] font-bold text-green-700 leading-none">
+                  {net3Total.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €
+                </p>
+                <p className="text-[9px] text-green-600/60">
+                  +{(plannedEarnings * (1 - URSSAF_RATE)).toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} € net
+                </p>
+              </div>
+            )}
           </div>
         </div>
       </div>
